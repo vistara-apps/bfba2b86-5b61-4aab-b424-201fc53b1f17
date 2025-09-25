@@ -7,14 +7,18 @@ import { PomodoroTimer } from './components/PomodoroTimer';
 import { CredentialDisplay } from './components/CredentialDisplay';
 import { TeacherDashboard } from './components/TeacherDashboard';
 import { GuildsList } from './components/GuildsList';
+import { WalletConnect } from './components/WalletConnect';
+import { UserOnboarding } from './components/UserOnboarding';
 import { Task, Achievement, TeacherStats, Guild } from '@/lib/types';
 import { SAMPLE_COURSES } from '@/lib/constants';
 import { generateId } from '@/lib/utils';
-import { 
-  BookOpen, 
-  Clock, 
-  Trophy, 
-  Users, 
+import { useWallet } from '@/lib/hooks/useWallet';
+import { useAuth } from '@/lib/hooks/useAuth';
+import {
+  BookOpen,
+  Clock,
+  Trophy,
+  Users,
   TrendingUp,
   Play,
   Award,
@@ -22,6 +26,9 @@ import {
 } from 'lucide-react';
 
 export default function HomePage() {
+  const { isConnected, isOnBaseNetwork } = useWallet();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+
   const [currentView, setCurrentView] = useState<'student' | 'teacher'>('student');
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [showPomodoro, setShowPomodoro] = useState(false);
@@ -153,6 +160,54 @@ export default function HomePage() {
       color: 'text-purple-400',
     },
   ];
+
+  // Show wallet connection if not connected
+  if (!isConnected) {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center p-4">
+        <WalletConnect />
+      </div>
+    );
+  }
+
+  // Show onboarding if connected but not authenticated
+  if (isConnected && !isAuthenticated && !authLoading) {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center p-4">
+        <UserOnboarding />
+      </div>
+    );
+  }
+
+  // Show loading state during authentication
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto mb-4"></div>
+          <p className="text-muted">Setting up your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show network warning if not on Base
+  if (!isOnBaseNetwork) {
+    return (
+      <AppShell currentPage="Dashboard">
+        <div className="max-w-2xl mx-auto">
+          <div className="glass-card p-8 text-center">
+            <div className="text-6xl mb-4">🌐</div>
+            <h1 className="text-2xl font-bold mb-4">Wrong Network</h1>
+            <p className="text-muted mb-6">
+              Please switch to the Base network to use EduChain. The app requires Base network for optimal Web3 functionality.
+            </p>
+            <WalletConnect />
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell currentPage="Dashboard">
