@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* EduChain Professional Education Theme */
+  --color-bg: #0f1419;
+  --color-fg: #e6e8eb;
+  --color-accent: #ffd700;
+  --color-surface: #1a1f2e;
+  --color-border: #2d3748;
+  --color-muted: #718096;
+  
+  /* Status Colors */
+  --color-success: #48bb78;
+  --color-warning: #ed8936;
+  --color-error: #f56565;
+  --color-info: #4299e1;
+}
+
+[data-theme="celo"] {
+  --color-bg: #000000;
+  --color-fg: #ffffff;
+  --color-accent: #fbcc5c;
+  --color-surface: #1a1a1a;
+  --color-border: #333333;
+  --color-muted: #888888;
+}
+
+[data-theme="solana"] {
+  --color-bg: #1a0d2e;
+  --color-fg: #ffffff;
+  --color-accent: #9945ff;
+  --color-surface: #2d1b4e;
+  --color-border: #4c2a85;
+  --color-muted: #a78bfa;
+}
+
+[data-theme="base"] {
+  --color-bg: #0052ff;
+  --color-fg: #ffffff;
+  --color-accent: #0052ff;
+  --color-surface: #1e40af;
+  --color-border: #3b82f6;
+  --color-muted: #93c5fd;
+}
+
+[data-theme="coinbase"] {
+  --color-bg: #0d1421;
+  --color-fg: #ffffff;
+  --color-accent: #0052ff;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-muted: #64748b;
+}
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-surface bg-opacity-80 backdrop-blur-sm border border-border rounded-lg;
+  }
+  
+  .btn-primary {
+    @apply bg-accent text-bg px-6 py-3 rounded-lg font-medium hover:bg-opacity-90 transition-all duration-200 shadow-lg hover:shadow-xl;
+  }
+  
+  .btn-secondary {
+    @apply bg-surface text-fg px-6 py-3 rounded-lg font-medium hover:bg-opacity-80 transition-all duration-200 border border-border;
+  }
+  
+  .btn-outline {
+    @apply border border-accent text-accent px-6 py-3 rounded-lg font-medium hover:bg-accent hover:text-bg transition-all duration-200;
+  }
+  
+  .kanban-column {
+    @apply glass-card p-4 min-h-96 w-80;
+  }
+  
+  .task-card {
+    @apply glass-card p-4 mb-3 cursor-pointer hover:bg-opacity-90 transition-all duration-200;
+  }
+  
+  .pomodoro-timer {
+    @apply glass-card p-6 text-center;
+  }
+  
+  .credential-card {
+    @apply glass-card p-6 hover:shadow-modal transition-all duration-200;
+  }
+  
+  .guild-card {
+    @apply glass-card p-4 hover:bg-opacity-90 transition-all duration-200 cursor-pointer;
+  }
+  
+  .progress-bar {
+    @apply w-full bg-surface rounded-full h-2;
+  }
+  
+  .progress-fill {
+    @apply bg-accent h-2 rounded-full transition-all duration-300;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent;
+  }
+  
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
