@@ -25,6 +25,7 @@ const navigation = [
   { name: 'Courses', href: '/courses', icon: BookOpen },
   { name: 'Achievements', href: '/achievements', icon: Trophy },
   { name: 'Guilds', href: '/guilds', icon: Users },
+  { name: 'Payment Test', href: '/payment-test', icon: Coins },
 ];
 
 const themes = [

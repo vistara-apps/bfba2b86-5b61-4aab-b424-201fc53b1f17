@@ -19,6 +19,7 @@ export interface Course {
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   category: string;
   estimatedHours: number;
+  price?: number; // Price in USDC
 }
 
 export interface Module {
@@ -89,4 +90,30 @@ export interface TeacherStats {
   completionRate: number;
   averageRating: number;
   tokensDistributed: number;
+}
+
+export interface PaymentRequest {
+  courseId: string;
+  amount: number; // Amount in USDC
+  recipient: string; // Wallet address
+  metadata?: {
+    courseName: string;
+    studentAddress: string;
+  };
+}
+
+export interface PaymentResponse {
+  transactionHash: string;
+  status: 'pending' | 'confirmed' | 'failed';
+  amount: number;
+  courseId: string;
+  timestamp: string;
+  blockNumber?: number;
+  gasUsed?: string;
+}
+
+export interface X402PaymentFlow {
+  initializePayment: (request: PaymentRequest) => Promise<PaymentResponse>;
+  confirmTransaction: (transactionHash: string) => Promise<PaymentResponse>;
+  handleError: (error: any) => void;
 }

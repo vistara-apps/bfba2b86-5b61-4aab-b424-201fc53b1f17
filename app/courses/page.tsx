@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { AppShell } from '../components/AppShell';
-import { Course } from '@/lib/types';
+import { PaymentFlow } from '../components/PaymentFlow';
+import { Course, PaymentResponse } from '@/lib/types';
 import { SAMPLE_COURSES, COURSE_CATEGORIES } from '@/lib/constants';
 import { getDifficultyColor, formatDuration } from '@/lib/utils';
 import { 
@@ -13,7 +14,9 @@ import {
   Search, 
   Filter,
   Play,
-  CheckCircle
+  CheckCircle,
+  CreditCard,
+  DollarSign
 } from 'lucide-react';
 
 export default function CoursesPage() {
@@ -21,6 +24,8 @@ export default function CoursesPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
   const [courses] = useState<Course[]>(SAMPLE_COURSES);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<Set<string>>(new Set());
 
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -29,6 +34,32 @@ export default function CoursesPage() {
     const matchesDifficulty = selectedDifficulty === 'all' || course.difficulty === selectedDifficulty;
     return matchesSearch && matchesCategory && matchesDifficulty;
   });
+
+  const handlePaymentSuccess = (response: PaymentResponse) => {
+    console.log('Payment successful:', response);
+    if (selectedCourse) {
+      setEnrolledCourses(prev => new Set([...prev, selectedCourse.courseId]));
+      setSelectedCourse(null);
+    }
+  };
+
+  const handlePaymentError = (error: string) => {
+    console.error('Payment failed:', error);
+    // You could show a toast notification here
+  };
+
+  const handleEnrollClick = (course: Course) => {
+    if (enrolledCourses.has(course.courseId)) {
+      // Already enrolled, start learning
+      console.log('Starting course:', course.title);
+    } else if (course.price && course.price > 0) {
+      // Show payment flow
+      setSelectedCourse(course);
+    } else {
+      // Free course, enroll directly
+      setEnrolledCourses(prev => new Set([...prev, course.courseId]));
+    }
+  };
 
   return (
     <AppShell currentPage="Courses">
@@ -118,21 +149,54 @@ export default function CoursesPage() {
                 </span>
               </div>
 
-              {/* Progress Bar (if enrolled) */}
+              {/* Price */}
               <div className="mb-4">
-                <div className="flex items-center justify-between text-sm mb-1">
-                  <span className="text-muted">Progress</span>
-                  <span className="font-medium">0%</span>
-                </div>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: '0%' }} />
-                </div>
+                {course.price && course.price > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-accent" />
+                    <span className="text-lg font-semibold text-accent">{course.price} USDC</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-semibold text-green-400">Free</span>
+                  </div>
+                )}
               </div>
 
+              {/* Progress Bar (if enrolled) */}
+              {enrolledCourses.has(course.courseId) && (
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="text-muted">Progress</span>
+                    <span className="font-medium">0%</span>
+                  </div>
+                  <div className="progress-bar">
+                    <div className="progress-fill" style={{ width: '0%' }} />
+                  </div>
+                </div>
+              )}
+
               {/* Action Button */}
-              <button className="w-full btn-primary flex items-center justify-center gap-2">
-                <Play className="w-4 h-4" />
-                Start Learning
+              <button 
+                onClick={() => handleEnrollClick(course)}
+                className="w-full btn-primary flex items-center justify-center gap-2"
+              >
+                {enrolledCourses.has(course.courseId) ? (
+                  <>
+                    <Play className="w-4 h-4" />
+                    Start Learning
+                  </>
+                ) : course.price && course.price > 0 ? (
+                  <>
+                    <CreditCard className="w-4 h-4" />
+                    Purchase Course
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="w-4 h-4" />
+                    Enroll Free
+                  </>
+                )}
               </button>
             </div>
           ))}
@@ -143,6 +207,31 @@ export default function CoursesPage() {
             <BookOpen className="w-12 h-12 text-muted mx-auto mb-4" />
             <h3 className="text-xl font-semibold mb-2">No Courses Found</h3>
             <p className="text-muted">Try adjusting your search criteria</p>
+          </div>
+        )}
+
+        {/* Payment Modal */}
+        {selectedCourse && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-bg border border-border rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold">Purchase Course</h2>
+                  <button
+                    onClick={() => setSelectedCourse(null)}
+                    className="text-muted hover:text-foreground"
+                  >
+                    ✕
+                  </button>
+                </div>
+                
+                <PaymentFlow
+                  courseId={selectedCourse.courseId}
+                  onPaymentSuccess={handlePaymentSuccess}
+                  onPaymentError={handlePaymentError}
+                />
+              </div>
+            </div>
           </div>
         )}
       </div>
