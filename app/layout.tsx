@@ -3,6 +3,8 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import { ThemeProvider } from './components/ThemeProvider';
+import { NotificationProvider } from './components/NotificationToast';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -26,11 +28,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <ThemeProvider>
-          <Providers>
-            {children}
-          </Providers>
-        </ThemeProvider>
+        <ErrorBoundary>
+          <ThemeProvider>
+            <NotificationProvider>
+              <Providers>
+                {children}
+              </Providers>
+            </NotificationProvider>
+          </ThemeProvider>
+        </ErrorBoundary>
       </body>
     </html>
   );

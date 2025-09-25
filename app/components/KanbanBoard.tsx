@@ -42,69 +42,162 @@ export function KanbanBoard({ tasks, onTaskUpdate, onTaskClick }: KanbanBoardPro
   };
 
   return (
-    <div className="flex gap-6 overflow-x-auto pb-4">
-      {columns.map((column) => (
-        <div
-          key={column.id}
-          className={`kanban-column border-t-4 ${column.color}`}
-          onDragOver={handleDragOver}
-          onDrop={(e) => handleDrop(e, column.id)}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg">{column.title}</h3>
-            <span className="bg-surface px-2 py-1 rounded-full text-sm">
-              {getTasksByStatus(column.id).length}
-            </span>
-          </div>
+    <div className="w-full">
+      {/* Mobile View - Stacked Layout */}
+      <div className="block lg:hidden space-y-6">
+        {columns.map((column) => (
+          <div
+            key={column.id}
+            className={`glass-card p-4 border-l-4 ${column.color}`}
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, column.id)}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-lg">{column.title}</h3>
+              <span className="bg-surface px-3 py-1 rounded-full text-sm font-medium">
+                {getTasksByStatus(column.id).length}
+              </span>
+            </div>
 
-          <div className="space-y-3">
-            {getTasksByStatus(column.id).map((task) => (
-              <div
-                key={task.taskId}
-                className="task-card"
-                draggable
-                onDragStart={() => handleDragStart(task)}
-                onClick={() => onTaskClick(task)}
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <h4 className="font-medium text-sm line-clamp-2">{task.title}</h4>
-                  <div className={`w-2 h-2 rounded-full ${TASK_PRIORITIES[task.priority].bg}`} />
-                </div>
-                
-                <p className="text-xs text-muted mb-3 line-clamp-2">{task.description}</p>
-                
-                <div className="flex items-center justify-between text-xs text-muted">
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{formatDuration(task.estimatedMinutes)}</span>
+            <div className="space-y-3">
+              {getTasksByStatus(column.id).map((task) => (
+                <div
+                  key={task.taskId}
+                  className="task-card transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                  draggable
+                  onDragStart={() => handleDragStart(task)}
+                  onClick={() => onTaskClick(task)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onTaskClick(task);
+                    }
+                  }}
+                  aria-label={`Task: ${task.title}. Priority: ${task.priority}. Status: ${task.status}. Estimated time: ${formatDuration(task.estimatedMinutes)}`}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <h4 className="font-medium text-sm line-clamp-2 flex-1 pr-2">{task.title}</h4>
+                    <div 
+                      className={`w-3 h-3 rounded-full ${TASK_PRIORITIES[task.priority].bg} flex-shrink-0`} 
+                      aria-label={`${task.priority} priority`}
+                    />
                   </div>
                   
-                  <div className="flex items-center gap-2">
-                    <div className={`flex items-center gap-1 ${TASK_PRIORITIES[task.priority].color}`}>
-                      <Flag className="w-3 h-3" />
-                      <span className="capitalize">{task.priority}</span>
+                  <p className="text-xs text-muted mb-3 line-clamp-3">{task.description}</p>
+                  
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      <span>{formatDuration(task.estimatedMinutes)}</span>
                     </div>
                     
-                    {task.assignedToUserId && (
-                      <div className="flex items-center gap-1">
-                        <User className="w-3 h-3" />
+                    <div className="flex items-center gap-2">
+                      <div className={`flex items-center gap-1 ${TASK_PRIORITIES[task.priority].color}`}>
+                        <Flag className="w-3 h-3" />
+                        <span className="capitalize hidden sm:inline">{task.priority}</span>
                       </div>
-                    )}
+                      
+                      {task.assignedToUserId && (
+                        <div className="flex items-center gap-1">
+                          <User className="w-3 h-3" />
+                        </div>
+                      )}
+                    </div>
                   </div>
+                  
+                  {task.dueDate && (
+                    <div className="mt-2 pt-2 border-t border-border">
+                      <span className="text-xs text-muted">
+                        Due: {new Date(task.dueDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                
-                {task.dueDate && (
-                  <div className="mt-2 pt-2 border-t border-border">
-                    <span className="text-xs text-muted">
-                      Due: {new Date(task.dueDate).toLocaleDateString()}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
+
+      {/* Desktop View - Horizontal Layout */}
+      <div className="hidden lg:flex gap-6 overflow-x-auto pb-4">
+        {columns.map((column) => (
+          <div
+            key={column.id}
+            className={`kanban-column border-t-4 ${column.color} min-w-80 flex-shrink-0`}
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, column.id)}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-lg">{column.title}</h3>
+              <span className="bg-surface px-3 py-1 rounded-full text-sm font-medium">
+                {getTasksByStatus(column.id).length}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {getTasksByStatus(column.id).map((task) => (
+                <div
+                  key={task.taskId}
+                  className="task-card transition-all duration-200 hover:scale-[1.02] cursor-pointer"
+                  draggable
+                  onDragStart={() => handleDragStart(task)}
+                  onClick={() => onTaskClick(task)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onTaskClick(task);
+                    }
+                  }}
+                  aria-label={`Task: ${task.title}. Priority: ${task.priority}. Status: ${task.status}. Estimated time: ${formatDuration(task.estimatedMinutes)}`}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <h4 className="font-medium text-sm line-clamp-2 flex-1 pr-2">{task.title}</h4>
+                    <div 
+                      className={`w-3 h-3 rounded-full ${TASK_PRIORITIES[task.priority].bg} flex-shrink-0`}
+                      aria-label={`${task.priority} priority`}
+                    />
+                  </div>
+                  
+                  <p className="text-xs text-muted mb-3 line-clamp-2">{task.description}</p>
+                  
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      <span>{formatDuration(task.estimatedMinutes)}</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <div className={`flex items-center gap-1 ${TASK_PRIORITIES[task.priority].color}`}>
+                        <Flag className="w-3 h-3" />
+                        <span className="capitalize">{task.priority}</span>
+                      </div>
+                      
+                      {task.assignedToUserId && (
+                        <div className="flex items-center gap-1">
+                          <User className="w-3 h-3" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  
+                  {task.dueDate && (
+                    <div className="mt-2 pt-2 border-t border-border">
+                      <span className="text-xs text-muted">
+                        Due: {new Date(task.dueDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
