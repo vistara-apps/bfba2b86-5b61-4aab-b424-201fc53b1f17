@@ -44,6 +44,17 @@ export const CREDENTIAL_TYPES = {
   },
 } as const;
 
+// Payment Configuration
+export const PAYMENT_CONFIG = {
+  USDC_CONTRACT_ADDRESS: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // Native USDC on Base
+  COURSE_PRICES: {
+    '1': 10, // DeFi Fundamentals - 10 USDC
+    '2': 25, // Smart Contract Development - 25 USDC
+    '3': 15, // NFT Creation & Trading - 15 USDC
+  },
+  PAYMENT_GATEWAY_URL: process.env.NEXT_PUBLIC_PAYMENT_GATEWAY_URL || 'https://api.x402.dev',
+} as const;
+
 export const SAMPLE_COURSES = [
   {
     courseId: '1',
@@ -55,6 +66,7 @@ export const SAMPLE_COURSES = [
     difficulty: 'Beginner' as const,
     category: 'DeFi',
     estimatedHours: 8,
+    price: 10, // USDC
   },
   {
     courseId: '2',
@@ -66,6 +78,7 @@ export const SAMPLE_COURSES = [
     difficulty: 'Intermediate' as const,
     category: 'Smart Contracts',
     estimatedHours: 15,
+    price: 25, // USDC
   },
   {
     courseId: '3',
@@ -77,5 +90,6 @@ export const SAMPLE_COURSES = [
     difficulty: 'Beginner' as const,
     category: 'NFTs',
     estimatedHours: 6,
+    price: 15, // USDC
   },
-] as const;
+];
