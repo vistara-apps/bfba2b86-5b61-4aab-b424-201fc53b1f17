@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "EduChain",
+    "subtitle": "Built with Zara",
+    "description": "EduChain is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://bfba2b865b614aabb424201fc53b1f17-o2o4.vercel.app",
+    "splashImageUrl": "https://bfba2b865b614aabb424201fc53b1f17-o2o4.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://bfba2b865b614aabb424201fc53b1f17-o2o4.vercel.app/image.png",
+    "tagline": "EduChain",
+    "screenshotUrls": [
+      "https://bfba2b865b614aabb424201fc53b1f17-o2o4.vercel.app/screenshot.png",
+      "https://bfba2b865b614aabb424201fc53b1f17-o2o4.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://bfba2b865b614aabb424201fc53b1f17-o2o4.vercel.app/api/webhook"
+  }
+}
