@@ -20,7 +20,7 @@ export default function CoursesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
-  const [courses] = useState<Course[]>(SAMPLE_COURSES);
+  const [courses] = useState<Course[]>(JSON.parse(JSON.stringify(SAMPLE_COURSES)));
 
   const filteredCourses = courses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

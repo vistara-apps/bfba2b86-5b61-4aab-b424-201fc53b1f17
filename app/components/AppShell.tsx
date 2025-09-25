@@ -112,9 +112,10 @@ export function AppShell({ children, currentPage = 'Dashboard' }: AppShellProps)
 
             <div className="flex items-center gap-4">
               {/* Token Balance */}
-              <div className="flex items-center gap-2 glass-card px-3 py-2 rounded-lg">
-                <Coins className="w-4 h-4 text-accent" />
-                <span className="font-medium">3.45</span>
+              <div className="flex items-center gap-2 glass-card px-3 py-2 rounded-lg hover:bg-opacity-80 transition-colors">
+                <Coins className="w-4 h-4 text-accent flex-shrink-0" />
+                <span className="font-medium text-sm sm:text-base">3.45</span>
+                <span className="text-xs text-muted hidden sm:inline">EDU</span>
               </div>
 
               {/* Theme Selector */}
@@ -122,26 +123,36 @@ export function AppShell({ children, currentPage = 'Dashboard' }: AppShellProps)
                 <button
                   onClick={() => setShowThemeSelector(!showThemeSelector)}
                   className="p-2 hover:bg-surface rounded-lg transition-colors"
+                  aria-label="Theme selector"
+                  aria-expanded={showThemeSelector}
                 >
                   <Settings2 className="w-5 h-5" />
                 </button>
                 {showThemeSelector && (
-                  <div className="absolute right-0 top-12 glass-card border border-border rounded-lg p-2 min-w-32 z-10">
-                    {themes.map((t) => (
-                      <button
-                        key={t.value}
-                        onClick={() => {
-                          setTheme(t.value as any);
-                          setShowThemeSelector(false);
-                        }}
-                        className={`block w-full text-left px-3 py-2 rounded hover:bg-surface transition-colors ${
-                          theme === t.value ? 'text-accent' : ''
-                        }`}
-                      >
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
+                  <>
+                    {/* Backdrop for mobile */}
+                    <div 
+                      className="fixed inset-0 z-10 lg:hidden" 
+                      onClick={() => setShowThemeSelector(false)}
+                    />
+                    <div className="absolute right-0 top-12 glass-card border border-border rounded-lg p-2 min-w-36 z-20 shadow-modal animate-fade-in">
+                      {themes.map((t) => (
+                        <button
+                          key={t.value}
+                          onClick={() => {
+                            setTheme(t.value as any);
+                            setShowThemeSelector(false);
+                          }}
+                          className={`block w-full text-left px-3 py-2 rounded hover:bg-surface transition-colors text-sm ${
+                            theme === t.value ? 'text-accent bg-surface' : ''
+                          }`}
+                          role="menuitem"
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
 

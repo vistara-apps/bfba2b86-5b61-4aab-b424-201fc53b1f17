@@ -4,19 +4,22 @@ import { useState, useEffect, useCallback } from 'react';
 import { Play, Pause, RotateCcw, Coffee, Clock } from 'lucide-react';
 import { POMODORO_DURATIONS } from '@/lib/constants';
 import { formatTime } from '@/lib/utils';
+import { LoadingButton } from './LoadingSpinner';
 
 type TimerMode = 'work' | 'shortBreak' | 'longBreak';
 
 interface PomodoroTimerProps {
   onSessionComplete?: (duration: number, mode: TimerMode) => void;
   taskTitle?: string;
+  disabled?: boolean;
 }
 
-export function PomodoroTimer({ onSessionComplete, taskTitle }: PomodoroTimerProps) {
+export function PomodoroTimer({ onSessionComplete, taskTitle, disabled = false }: PomodoroTimerProps) {
   const [mode, setMode] = useState<TimerMode>('work');
   const [timeLeft, setTimeLeft] = useState(POMODORO_DURATIONS.WORK);
   const [isRunning, setIsRunning] = useState(false);
   const [sessionsCompleted, setSessionsCompleted] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const getDuration = (timerMode: TimerMode) => {
     switch (timerMode) {
@@ -34,10 +37,16 @@ export function PomodoroTimer({ onSessionComplete, taskTitle }: PomodoroTimerPro
     setIsRunning(false);
   }, [mode]);
 
-  const switchMode = (newMode: TimerMode) => {
+  const switchMode = async (newMode: TimerMode) => {
+    setIsTransitioning(true);
+    setIsRunning(false);
+    
+    // Small delay for smooth transition
+    await new Promise(resolve => setTimeout(resolve, 200));
+    
     setMode(newMode);
     setTimeLeft(getDuration(newMode));
-    setIsRunning(false);
+    setIsTransitioning(false);
   };
 
   const handleComplete = useCallback(() => {
@@ -114,21 +123,27 @@ export function PomodoroTimer({ onSessionComplete, taskTitle }: PomodoroTimerPro
 
       {/* Controls */}
       <div className="flex items-center justify-center gap-4 mb-6">
-        <button
+        <LoadingButton
           onClick={() => setIsRunning(!isRunning)}
           className="btn-primary flex items-center gap-2"
+          isLoading={isTransitioning}
+          disabled={disabled}
+          aria-label={isRunning ? 'Pause timer' : 'Start timer'}
         >
           {isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           {isRunning ? 'Pause' : 'Start'}
-        </button>
+        </LoadingButton>
         
-        <button
+        <LoadingButton
           onClick={resetTimer}
           className="btn-secondary flex items-center gap-2"
+          isLoading={false}
+          disabled={disabled}
+          aria-label="Reset timer"
         >
           <RotateCcw className="w-4 h-4" />
           Reset
-        </button>
+        </LoadingButton>
       </div>
 
       {/* Mode Switcher */}
